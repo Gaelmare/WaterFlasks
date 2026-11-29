@@ -109,13 +109,16 @@ public class Registration {
     // todo this may not work
     // todo we can also set a config-based capacity for our flask items.
     // we generally want to instantiate *new* properties per item, as the properties builder is mutable.
+    // durability() is required: in 1.21 an ItemStack only takes damage if it has the MAX_DAMAGE and DAMAGE components,
+    // and it also limits the stack size to 1. The actual max damage is config-driven via FlaskItem.getMaxDamage();
+    // these values are just the defaults (capacity / damageFactor).
     private static Item.Properties leatherProperties()
     {
-        return new Item.Properties();
+        return new Item.Properties().durability(100);
     }
     private static Item.Properties ironProperties()
     {
-        return new Item.Properties();
+        return new Item.Properties().durability(400);
     }
     private static Item.Properties redSteelProperties()
     {
