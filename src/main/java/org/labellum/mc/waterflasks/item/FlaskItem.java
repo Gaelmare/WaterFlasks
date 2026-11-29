@@ -121,7 +121,7 @@ public class FlaskItem extends FluidContainerItem {
 
     @Override
     public boolean isBarVisible(ItemStack stack) {
-        return getMaxDamage(stack) > 0 || !FluidHelpers.getContainedFluid(stack).isEmpty();
+        return (getMaxDamage(stack) > 0 && stack.getDamageValue() > 0) || !FluidHelpers.getContainedFluid(stack).isEmpty();
     }
 
     @Override
