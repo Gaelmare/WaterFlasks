@@ -163,7 +163,10 @@ public class FlaskItem extends FluidContainerItem {
             else
             {
                 //Try to Drink
-                if (!ConfigFlasks.THIRSTY_DRINK.get() && IPlayerInfo.get(player).getThirst() >= PlayerInfo.MAX_THIRST) {
+                final Drinkable drinkable = Drinkable.get(handler.getFluidInTank(0).getFluid());
+                boolean isTfcDrinkableWhenFull = drinkable != null && drinkable.mayDrinkWhenFull();
+                boolean isDrinkableWhenFull = ConfigFlasks.THIRSTY_DRINK.get() || isTfcDrinkableWhenFull;
+                if (!isDrinkableWhenFull && IPlayerInfo.get(player).getThirst() >= PlayerInfo.MAX_THIRST) {
                     // Don't drink if not thirsty
                     return InteractionResultHolder.fail(stack);
                 }
