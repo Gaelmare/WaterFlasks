@@ -183,7 +183,9 @@ public class FlaskItem extends FluidContainerItem {
         {
             return false; // empty is handled by TFC, full has no room
         }
-        if (FluidHelpers.pickupFluidInto(level, pos, level.getBlockState(pos), handler, true))
+        // allowInfiniteSourceFilling must be false: with true, TFC offers Integer.MAX_VALUE and FluidComponent.fill()
+        // overflows on content + input for a non-empty container, so nothing fills. false offers one bucket (1000 mB).
+        if (FluidHelpers.pickupFluidInto(level, pos, level.getBlockState(pos), handler, false))
         {
             FluidHelpers.updateContainerItem(stack, handler, FluidHelpers.with(player, hand));
             return true;
