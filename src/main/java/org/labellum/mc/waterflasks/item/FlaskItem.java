@@ -13,6 +13,8 @@ import net.dries007.tfc.common.fluids.FluidHelpers;
 import net.dries007.tfc.common.items.DiscreteFluidContainerItem;
 import net.dries007.tfc.util.Drinkable;
 import net.dries007.tfc.util.Helpers;
+
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -20,15 +22,17 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.IFluidHandlerItem;
 import net.minecraftforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.NotNull;
 import org.labellum.mc.waterflasks.ConfigFlasks;
@@ -103,64 +107,72 @@ public class FlaskItem extends DiscreteFluidContainerItem {
 
     @Override
     public boolean isBarVisible(ItemStack stack) {
-        return true;
+        // Show once damaged, or while holding fluid (the bar takes the fluid's colour)
+        if (stack.isDamaged())
+        {
+            return true;
+        }
+        final IFluidHandlerItem handler = Helpers.getCapability(stack, Capabilities.FLUID_ITEM);
+        return handler != null && !handler.getFluidInTank(0).isEmpty();
     }
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand)
     {
         final ItemStack stack = player.getItemInHand(hand);
+
+        // Do not use in creative game mode
+        if (player.isCreative())
+        {
+            return InteractionResultHolder.pass(stack);
+        }
+
+        // Matches TFC FluidContainerItem.use(): try filling from the world first, then fall back
+        final BlockHitResult hit = Helpers.rayTracePlayer(level, player, ClipContext.Fluid.SOURCE_ONLY);
+        if (FluidHelpers.transferBetweenWorldAndItem(stack, level, hit, player, hand, false, false, true))
+        {
+            return InteractionResultHolder.success(player.getItemInHand(hand));
+        }
+
+        // TFC only picks up from fluid source blocks into an empty container. Also top up a partially full flask
+        // from a matching source (the flask's fluid handler refuses fluids that don't match its contents).
+        if (hit.getType() == HitResult.Type.BLOCK && topUpFromSource(stack, level, hit.getBlockPos(), player, hand))
+        {
+            return InteractionResultHolder.success(player.getItemInHand(hand));
+        }
+
         final IFluidHandler handler = Helpers.getCapability(stack, Capabilities.FLUID_ITEM);
         if (handler == null)
         {
             return InteractionResultHolder.pass(stack);
         }
-        else
+        if (handler.getFluidInTank(0).isEmpty())
         {
-            // Do not use in creative game mode
-            if(player.isCreative())
-                return InteractionResultHolder.pass(stack);
-
-            // If contains fluid, allow emptying with shift-right-click if configured
-            if(player.isCrouching() && SHIFT_EMPTY.get())
-            {
-                final FluidStack drained = handler.drain(capacity.get(), IFluidHandler.FluidAction.EXECUTE);
-                if (drained.isEmpty()) // don't make noise if no fluid
-                {
-                    return InteractionResultHolder.pass(stack);
-                }
-                Helpers.playSound(level, player.blockPosition(), SoundEvents.BUCKET_EMPTY);
-                return InteractionResultHolder.success(player.getItemInHand(hand));
-            }
-
-            final BlockHitResult hit = Helpers.rayTracePlayer(level, player, ClipContext.Fluid.SOURCE_ONLY);
-            if (FluidHelpers.transferBetweenWorldAndItem(stack, level, hit, player, hand, false, false, true))
-            {
-                return InteractionResultHolder.success(player.getItemInHand(hand));
-            }
-
-            if (handler.getFluidInTank(0).isEmpty())
-            {
-                return afterFillFailed(handler, level, player, stack, hand);
-            }
-            else
-            {
-                //Try to Drink
-                FoodData stats = player.getFoodData();
-                final Drinkable drinkable = Drinkable.get(handler.getFluidInTank(0).getFluid());
-                boolean isTfcDrinkableWhenFull = drinkable != null && drinkable.mayDrinkWhenFull();
-                boolean isDrinkableWhenFull = ConfigFlasks.THIRSTY_DRINK.get() || isTfcDrinkableWhenFull;
-                if (!isDrinkableWhenFull && stats instanceof TFCFoodData && ((TFCFoodData) stats).getThirst() >= MAX_THIRST) {
-                    // Don't drink if not thirsty
-                    return InteractionResultHolder.fail(player.getItemInHand(hand));
-                }
-                FluidStack cont = handler.drain(capacity.get(), IFluidHandler.FluidAction.SIMULATE);
-               if (!cont.isEmpty() && cont.getAmount() >= drink) {
-                    return afterEmptyFailed(handler, level, player, stack, hand);
-                }
-            }
+            return afterFillFailed(handler, level, player, stack, hand);
         }
-        return InteractionResultHolder.pass(stack);
+        return afterEmptyFailed(handler, level, player, stack, hand);
+    }
+
+    private boolean topUpFromSource(ItemStack stack, Level level, BlockPos pos, Player player, InteractionHand hand)
+    {
+        final ItemStack copy = stack.copyWithCount(1);
+        final IFluidHandlerItem handler = Helpers.getCapability(copy, Capabilities.FLUID_ITEM);
+        if (handler == null)
+        {
+            return false;
+        }
+        final FluidStack contained = handler.getFluidInTank(0);
+        if (contained.isEmpty() || contained.getAmount() >= handler.getTankCapacity(0))
+        {
+            return false; // empty is handled by TFC, full has no room
+        }
+        // allowInfiniteSourceFilling = false offers one bucket (1000 mB) at a time, matching the 1.21 version
+        if (FluidHelpers.pickupFluidInto(level, pos, level.getBlockState(pos), handler, false))
+        {
+            FluidHelpers.updateContainerItem(stack, handler, new FluidHelpers.AfterTransferWithPlayer(player, hand));
+            return true;
+        }
+        return false;
     }
 
     @Override
@@ -216,16 +228,28 @@ public class FlaskItem extends DiscreteFluidContainerItem {
     @Override
     protected InteractionResultHolder<ItemStack> afterEmptyFailed(IFluidHandler handler, Level level, Player player, ItemStack stack, InteractionHand hand)
     {
-        if (player.isCrouching())
+        // Shift-right-click empties the flask, if configured. Only reached when the flask holds fluid.
+        if (player.isCrouching() && SHIFT_EMPTY.get())
         {
             level.playSound(player, player.blockPosition(), SoundEvents.BUCKET_EMPTY, SoundSource.PLAYERS, 0.5f, 1.2f);
             handler.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE);
             return InteractionResultHolder.consume(stack);
         }
+
+        // Try to drink
         final Drinkable drinkable = Drinkable.get(handler.getFluidInTank(0).getFluid());
         if (drinkable != null)
         {
-            return ItemUtils.startUsingInstantly(level, player, hand);
+            final boolean isDrinkableWhenFull = ConfigFlasks.THIRSTY_DRINK.get() || drinkable.mayDrinkWhenFull();
+            if (!isDrinkableWhenFull && player.getFoodData() instanceof TFCFoodData foodData && foodData.getThirst() >= MAX_THIRST)
+            {
+                // Don't drink if not thirsty
+                return InteractionResultHolder.fail(stack);
+            }
+            if (handler.getFluidInTank(0).getAmount() >= drink)
+            {
+                return ItemUtils.startUsingInstantly(level, player, hand);
+            }
         }
         return InteractionResultHolder.pass(stack);
     }

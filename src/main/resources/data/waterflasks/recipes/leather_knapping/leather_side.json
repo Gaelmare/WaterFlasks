@@ -2,12 +2,12 @@
   "__comment__": "This file was automatically created by mcresources",
   "type": "tfc:knapping",
   "knapping_type": "tfc:leather",
+  "outside_slot_required": false,
   "pattern": [
     "   X ",
     " XXXX",
     "XXXXX",
-    " XXX ",
-    "     "
+    " XXX "
   ],
   "result": {
     "item": "waterflasks:leather_side"

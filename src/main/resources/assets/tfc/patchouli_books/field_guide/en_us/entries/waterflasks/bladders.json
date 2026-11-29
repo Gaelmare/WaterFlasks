@@ -6,18 +6,18 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Central to effective water storage is reuse of something that stored water(ish) before.$(br2)$(bold)       Bladders!$()$(br)Only certain animals have bladders that work for this purpose, and some species' are easier to extract than others."
+      "text": "Central to effective water storage is reuse of something that stored water(ish) before.$(br2)$(bold)       Bladders!$()$(br)Only certain animals have bladders that work for this purpose, and some species' are easier to extract than others.$(br2)To increase your chances, use a higher damage weapon to butcher the animal."
     },
     {
       "type": "patchouli:text",
-      "text": "$(br)$(bold)Animal____________Chance$(br)$()Sheep___________________10%$(br)Alpaca__________________10%$(br)Goat____________________10%$(br)Deer____________________10%$(br)Equines_________________20%$(br)Bears___________________20%$(br)Bovines_________________50%$(br)Moose___________________50%$(br)$(br)To increase your chances, use a higher damage weapon to butcher the animal."
+      "text": "$(bold)Animal____________Chance$(br)$()Sheep___________________10%$(br)Alpaca__________________10%$(br)Goat____________________10%$(br)Deer____________________10%$(br)Gazelle_________________10%$(br)Bongo___________________10%$(br)Pigs____________________10%$(br)Equines_________________20%$(br)Bears___________________20%$(br)Caribou_________________20%$(br)Wildebeest______________20%$(br)Bovines_________________50%$(br)Moose___________________50%$(br)"
     },
     {
       "type": "patchouli:spotlight",
       "item": "waterflasks:leather_side",
       "title": "Leather Flask Side",
       "link_recipes": false,
-      "text": "Flask Sides are used in both flask recipes."
+      "text": "Flask Sides are used in flask recipes."
     },
     {
       "type": "tfc:knapping_recipe",

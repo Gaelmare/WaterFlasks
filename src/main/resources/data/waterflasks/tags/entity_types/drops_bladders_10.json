@@ -5,6 +5,10 @@
     "tfc:sheep",
     "tfc:alpaca",
     "tfc:goat",
-    "tfc:deer"
+    "tfc:deer",
+    "tfc:gazelle",
+    "tfc:pig",
+    "tfc:boar",
+    "tfc:bongo"
   ]
 }

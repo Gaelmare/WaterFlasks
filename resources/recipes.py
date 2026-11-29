@@ -45,11 +45,12 @@ class Rules(Enum):
 
 def generate(rm: ResourceManager):
 
+    # 4 rows tall, so outside_slot_required=False lets TFC match it in either the top or bottom four rows
+    # (the slots outside the pattern must be removed)
     leather_knapping(rm, 'leather_side', ['   X ',
                                           ' XXXX',
                                           'XXXXX',
-                                          ' XXX ',
-                                          '     '], 'waterflasks:leather_side')
+                                          ' XXX '], 'waterflasks:leather_side', outside_slot_required=False)
 
     anvil_recipe(rm, 'unfinished_iron_flask', '#forge:sheets/wrought_iron', 'waterflasks:unfinished_iron_flask', 3, Rules.punch_last, Rules.bend_second_last, Rules.bend_third_last)
     anvil_recipe(rm, 'unfinished_red_steel_flask', '#forge:sheets/red_steel', 'waterflasks:unfinished_red_steel_flask', 6, Rules.punch_last, Rules.bend_second_last, Rules.bend_third_last)
