@@ -124,7 +124,11 @@ public class FlaskItem extends DiscreteFluidContainerItem {
             // If contains fluid, allow emptying with shift-right-click if configured
             if(player.isCrouching() && SHIFT_EMPTY.get())
             {
-                handler.drain(capacity.get(), IFluidHandler.FluidAction.EXECUTE);
+                final FluidStack drained = handler.drain(capacity.get(), IFluidHandler.FluidAction.EXECUTE);
+                if (drained.isEmpty()) // don't make noise if no fluid
+                {
+                    return InteractionResultHolder.pass(stack);
+                }
                 Helpers.playSound(level, player.blockPosition(), SoundEvents.BUCKET_EMPTY);
                 return InteractionResultHolder.success(player.getItemInHand(hand));
             }
