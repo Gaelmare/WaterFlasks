@@ -1,4 +1,5 @@
 {
+  "__comment__": "This file was automatically created by mcresources",
   "type": "tfc:advanced_shaped_crafting",
   "pattern": [
     " SK",
@@ -26,11 +27,15 @@
     }
   },
   "result": {
-    "count": 1,
-    "id": "waterflasks:iron_flask"
+    "id": "waterflasks:iron_flask",
+    "count": 1
   },
   "remainder": {
-    "modifiers": [{"type": "tfc:damage_crafting_remainder"}]
+    "modifiers": [
+      {
+        "type": "tfc:damage_crafting_remainder"
+      }
+    ]
   },
   "input_row": 0,
   "input_column": 2

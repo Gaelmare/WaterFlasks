@@ -5,6 +5,9 @@
     "tfc:cow",
     "tfc:musk_ox",
     "tfc:yak",
-    "tfc:moose"
+    "tfc:moose",
+    "tfc:bison",
+    "tfc:dromedary_camel",
+    "tfc:bactrian_camel"
   ]
 }

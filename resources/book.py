@@ -55,8 +55,8 @@ def make_book(rm: ResourceManager, i18n: I18n, local_instance: bool = False, rev
 
     book.category('waterflasks', 'Water Flasks', 'Have some better containers for carrying your drinks around with you.', 'waterflasks:iron_flask', is_sorted=True, entries=(
         entry('bladders', 'Flask Materials', 'waterflasks:bladder', pages=(
-            text('Central to effective water storage is reuse of something that stored water(ish) before.$(br2)$(bold)       Bladders!$()$(br)Only certain animals have bladders that work for this purpose, and some species\' are easier to extract than others.').link('waterflasks:bladder'),
-            text('$(br)$(bold){:_<12s}'.format('Animal') + '{:_>17s}'.format('Chance$(br)') +'$()'+''.join([('{0:_<16s}{1:_>10s}%').format(animal, DROP_ENTITIES[animal])+'$(br)' for animal in DROP_ENTITIES]) + '$(br)To increase your chances, use a higher damage weapon to butcher the animal.'),
+            text('Central to effective water storage is reuse of something that stored water(ish) before.$(br2)$(bold)       Bladders!$()$(br)Only certain animals have bladders that work for this purpose, and some species\' are easier to extract than others.$(br2)To increase your chances, use a higher damage weapon to butcher the animal.').link('waterflasks:bladder'),
+            text('$(bold){:_<12s}'.format('Animal') + '{:_>17s}'.format('Chance$(br)') +'$()'+''.join([('{0:_<16s}{1:_>10s}%').format(animal, DROP_ENTITIES[animal])+'$(br)' for animal in DROP_ENTITIES])),
             item_spotlight('waterflasks:leather_side', 'Leather Flask Side', text_contents='Flask Sides are used in flask recipes.').link('waterflasks:leather_side'),
             knapping('waterflasks:leather_knapping/leather_side', 'Leather flask sides are knapped out of leather to protect the bladder from punctures.'),
         )),

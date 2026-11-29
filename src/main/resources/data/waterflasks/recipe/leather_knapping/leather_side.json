@@ -6,11 +6,11 @@
     "   X ",
     " XXXX",
     "XXXXX",
-    " XXX ",
-    "     "
+    " XXX "
   ],
+  "default_on": false,
   "result": {
-    "count": 1,
-    "id": "waterflasks:leather_side"
+    "id": "waterflasks:leather_side",
+    "count": 1
   }
 }

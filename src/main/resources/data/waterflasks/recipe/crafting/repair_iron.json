@@ -1,4 +1,5 @@
 {
+  "__comment__": "This file was automatically created by mcresources",
   "type": "waterflasks:heal_flask",
   "pattern": [
     "FB",
@@ -19,7 +20,7 @@
     }
   },
   "result": {
-    "count": 1,
-    "id": "waterflasks:iron_flask"
+    "id": "waterflasks:iron_flask",
+    "count": 1
   }
 }
